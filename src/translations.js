@@ -83,15 +83,31 @@ export const translations = {
     },
     work: {
       title: 'Selected work.',
-      category: 'E-commerce website',
-      name: 'Calma by Lamar',
-      intro: 'A complete online store for a handmade decor and candle brand, built from scratch.',
       challengeLabel: 'The goal',
-      challenge: 'A store that feels as calm as the products, and that the owner can run without a developer.',
       builtLabel: 'What we built',
-      built: 'A custom storefront with catalog, cart and checkout, plus an admin dashboard for products, stock and orders.',
       deliverablesLabel: 'Delivered',
-      deliverables: ['Custom storefront', 'Admin dashboard', 'Order management', 'Mobile-first design']
+      items: [
+        {
+          image: 'calma-by-lamar',
+          alt: 'Calma by Lamar store: homepage with handmade decor products',
+          category: 'E-commerce website',
+          name: 'Calma by Lamar',
+          intro: 'A complete online store for a handmade decor and candle brand, built from scratch.',
+          challenge: 'A store that feels as calm as the products, and that the owner can run without a developer.',
+          built: 'A custom storefront with catalog, cart and checkout, plus an admin dashboard for products, stock and orders.',
+          deliverables: ['Custom storefront', 'Admin dashboard', 'Order management', 'Mobile-first design']
+        },
+        {
+          image: 'elco-labs',
+          alt: 'ELCO Labs app: weekly inspector calendar on desktop and an inspector\'s daily jobs on a phone',
+          category: 'Field inspection app',
+          name: 'ELCO Labs',
+          intro: 'An app that runs the inspection work of a fire detection and suppression testing lab, from the office to the field.',
+          challenge: 'Replace paper forms with one tool inspectors can use on site, even without a connection.',
+          built: 'A phone app for filling forms, photos and signatures, and an office system for scheduling jobs, approving reports and issuing certificates.',
+          deliverables: ['Works offline', 'PDF and Word reports', 'Job scheduling', 'WhatsApp daily plan', 'AI assistant']
+        }
+      ]
     },
     process: {
       title: 'How we work together.',
@@ -245,15 +261,31 @@ export const translations = {
     },
     work: {
       title: 'עבודות נבחרות.',
-      category: 'אתר מסחר אלקטרוני',
-      name: 'Calma by Lamar',
-      intro: 'חנות אונליין מלאה למותג עיצוב ונרות בעבודת יד, שנבנתה מאפס.',
       challengeLabel: 'המטרה',
-      challenge: 'חנות שמרגישה רגועה כמו המוצרים, ושהבעלים יכולים לנהל בלי מפתח.',
       builtLabel: 'מה בנינו',
-      built: 'חזית חנות מותאמת עם קטלוג, עגלה ותשלום, ולוח ניהול למוצרים, מלאי והזמנות.',
       deliverablesLabel: 'מה נמסר',
-      deliverables: ['חזית חנות מותאמת', 'לוח ניהול', 'ניהול הזמנות', 'עיצוב מובייל תחילה']
+      items: [
+        {
+          image: 'calma-by-lamar',
+          alt: 'חנות Calma by Lamar: דף הבית עם מוצרי עיצוב בעבודת יד',
+          category: 'אתר מסחר אלקטרוני',
+          name: 'Calma by Lamar',
+          intro: 'חנות אונליין מלאה למותג עיצוב ונרות בעבודת יד, שנבנתה מאפס.',
+          challenge: 'חנות שמרגישה רגועה כמו המוצרים, ושהבעלים יכולים לנהל בלי מפתח.',
+          built: 'חזית חנות מותאמת עם קטלוג, עגלה ותשלום, ולוח ניהול למוצרים, מלאי והזמנות.',
+          deliverables: ['חזית חנות מותאמת', 'לוח ניהול', 'ניהול הזמנות', 'עיצוב מובייל תחילה']
+        },
+        {
+          image: 'elco-labs',
+          alt: 'אפליקציית ELCO Labs: יומן בודקים שבועי במחשב והעבודות היומיות של בודק בטלפון',
+          category: 'אפליקציה לבדיקות בשטח',
+          name: 'ELCO Labs',
+          intro: 'אפליקציה שמנהלת את עבודת הבדיקות של מעבדה לגילוי וכיבוי אש, מהמשרד ועד השטח.',
+          challenge: 'להחליף את טפסי הנייר בכלי אחד שהבודקים יכולים לעבוד איתו באתר, גם בלי חיבור לרשת.',
+          built: 'אפליקציה לטלפון למילוי טפסים, תמונות וחתימות, ומערכת משרדית לשיבוץ עבודות, אישור דוחות והפקת תעודות.',
+          deliverables: ['עובד ללא רשת', 'דוחות PDF ו-Word', 'שיבוץ עבודות', 'תוכנית יומית בוואטסאפ', 'עוזר AI']
+        }
+      ]
     },
     process: {
       title: 'איך אנחנו עובדים יחד.',
@@ -407,15 +439,31 @@ export const translations = {
     },
     work: {
       title: 'أعمال مختارة.',
-      category: 'متجر إلكتروني',
-      name: 'Calma by Lamar',
-      intro: 'متجر إلكتروني كامل لعلامة ديكور وشموع مصنوعة يدوياً، مبني من الصفر.',
       challengeLabel: 'الهدف',
-      challenge: 'متجر يبعث الهدوء مثل المنتجات نفسها، ويمكن لصاحب العمل إدارته بدون مبرمج.',
       builtLabel: 'ما بنيناه',
-      built: 'واجهة متجر مخصصة مع كتالوج وسلة ودفع، ولوحة تحكم للمنتجات والمخزون والطلبات.',
       deliverablesLabel: 'ما تم تسليمه',
-      deliverables: ['واجهة متجر مخصصة', 'لوحة تحكم', 'إدارة الطلبات', 'تصميم للجوال أولاً']
+      items: [
+        {
+          image: 'calma-by-lamar',
+          alt: 'متجر Calma by Lamar: الصفحة الرئيسية مع منتجات ديكور يدوية',
+          category: 'متجر إلكتروني',
+          name: 'Calma by Lamar',
+          intro: 'متجر إلكتروني كامل لعلامة ديكور وشموع مصنوعة يدوياً، مبني من الصفر.',
+          challenge: 'متجر يبعث الهدوء مثل المنتجات نفسها، ويمكن لصاحب العمل إدارته بدون مبرمج.',
+          built: 'واجهة متجر مخصصة مع كتالوج وسلة ودفع، ولوحة تحكم للمنتجات والمخزون والطلبات.',
+          deliverables: ['واجهة متجر مخصصة', 'لوحة تحكم', 'إدارة الطلبات', 'تصميم للجوال أولاً']
+        },
+        {
+          image: 'elco-labs',
+          alt: 'تطبيق ELCO Labs: تقويم أسبوعي للفاحصين على الحاسوب والأعمال اليومية للفاحص على الهاتف',
+          category: 'تطبيق للفحص الميداني',
+          name: 'ELCO Labs',
+          intro: 'تطبيق يدير أعمال الفحص في مختبر لأنظمة كشف وإطفاء الحريق، من المكتب إلى الميدان.',
+          challenge: 'استبدال النماذج الورقية بأداة واحدة يستخدمها الفاحصون في الموقع، حتى بدون اتصال بالإنترنت.',
+          built: 'تطبيق هاتف لتعبئة النماذج والصور والتواقيع، ونظام مكتبي لجدولة الأعمال والموافقة على التقارير وإصدار الشهادات.',
+          deliverables: ['يعمل بدون إنترنت', 'تقارير PDF وWord', 'جدولة الأعمال', 'خطة يومية عبر واتساب', 'مساعد ذكي']
+        }
+      ]
     },
     process: {
       title: 'كيف نعمل معاً.',
