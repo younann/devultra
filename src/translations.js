@@ -106,6 +106,16 @@ export const translations = {
           challenge: 'Replace paper forms with one tool inspectors can use on site, even without a connection.',
           built: 'A phone app for filling forms, photos and signatures, and an office system for scheduling jobs, approving reports and issuing certificates.',
           deliverables: ['Works offline', 'PDF and Word reports', 'Job scheduling', 'WhatsApp daily plan', 'AI assistant']
+        },
+        {
+          image: 'calma-orders',
+          alt: 'CALMA Orders app on three phones: workshop attendees, order list and monthly summary',
+          category: 'Business management app',
+          name: 'CALMA Orders',
+          intro: 'A private app that runs the daily work of a handmade candle and concrete studio from a phone.',
+          challenge: 'Keep orders, payments and workshop registrations in one place that is quick to update between customers.',
+          built: 'An installable Hebrew app for orders, customers, expenses, supplies, product costing and workshops, with ready-made WhatsApp messages.',
+          deliverables: ['Installable app', 'Order tracking', 'Workshop registration', 'Monthly profit summary', 'WhatsApp messages']
         }
       ]
     },
@@ -284,6 +294,16 @@ export const translations = {
           challenge: 'להחליף את טפסי הנייר בכלי אחד שהבודקים יכולים לעבוד איתו באתר, גם בלי חיבור לרשת.',
           built: 'אפליקציה לטלפון למילוי טפסים, תמונות וחתימות, ומערכת משרדית לשיבוץ עבודות, אישור דוחות והפקת תעודות.',
           deliverables: ['עובד ללא רשת', 'דוחות PDF ו-Word', 'שיבוץ עבודות', 'תוכנית יומית בוואטסאפ', 'עוזר AI']
+        },
+        {
+          image: 'calma-orders',
+          alt: 'אפליקציית CALMA Orders בשלושה טלפונים: משתתפי סדנה, רשימת הזמנות וסיכום חודשי',
+          category: 'אפליקציה לניהול עסק',
+          name: 'CALMA Orders',
+          intro: 'אפליקציה פרטית שמנהלת מהטלפון את העבודה היומיומית של סטודיו לנרות ובטון בעבודת יד.',
+          challenge: 'לרכז הזמנות, תשלומים והרשמות לסדנאות במקום אחד שקל לעדכן בין לקוח ללקוח.',
+          built: 'אפליקציה בעברית להתקנה על הטלפון, לניהול הזמנות, לקוחות, הוצאות, חומרים, תמחור מוצרים וסדנאות, עם הודעות וואטסאפ מוכנות.',
+          deliverables: ['אפליקציה להתקנה', 'מעקב הזמנות', 'הרשמה לסדנאות', 'סיכום רווח חודשי', 'הודעות וואטסאפ']
         }
       ]
     },
@@ -462,6 +482,16 @@ export const translations = {
           challenge: 'استبدال النماذج الورقية بأداة واحدة يستخدمها الفاحصون في الموقع، حتى بدون اتصال بالإنترنت.',
           built: 'تطبيق هاتف لتعبئة النماذج والصور والتواقيع، ونظام مكتبي لجدولة الأعمال والموافقة على التقارير وإصدار الشهادات.',
           deliverables: ['يعمل بدون إنترنت', 'تقارير PDF وWord', 'جدولة الأعمال', 'خطة يومية عبر واتساب', 'مساعد ذكي']
+        },
+        {
+          image: 'calma-orders',
+          alt: 'تطبيق CALMA Orders على ثلاثة هواتف: المشاركون في ورشة وقائمة الطلبات والملخص الشهري',
+          category: 'تطبيق لإدارة الأعمال',
+          name: 'CALMA Orders',
+          intro: 'تطبيق خاص يدير من الهاتف العمل اليومي لاستوديو شموع وخرسانة مصنوعة يدوياً.',
+          challenge: 'جمع الطلبات والمدفوعات والتسجيل للورش في مكان واحد يسهل تحديثه بين زبون وآخر.',
+          built: 'تطبيق بالعبرية قابل للتثبيت على الهاتف لإدارة الطلبات والزبائن والمصاريف والمواد وتكلفة المنتجات والورش، مع رسائل واتساب جاهزة.',
+          deliverables: ['تطبيق قابل للتثبيت', 'متابعة الطلبات', 'التسجيل للورش', 'ملخص أرباح شهري', 'رسائل واتساب']
         }
       ]
     },
