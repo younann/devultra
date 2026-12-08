@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import template from './template.json'
 import { totals } from './totals'
+import { FIELDS } from './questions'
 
 const blank = () => ({
   id: null,
@@ -27,19 +28,27 @@ const toForm = ({ id, data }) => ({
 })
 
 export default function Admin() {
-  const [pw, setPw] = useState(() => sessionStorage.getItem('admin-pw') || '')
+  // Session lives in memory only; a reload asks to log in again
+  const [token, setToken] = useState('')
+  const [pw, setPw] = useState('')
+  const [code, setCode] = useState('')
   const [clients, setClients] = useState(null)
   const [form, setForm] = useState(blank)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const api = async (method, { id, body } = {}) => {
+  const request = async (method, { id, body, auth = token } = {}) => {
     const res = await fetch(`/api/clients${id ? `?id=${encodeURIComponent(id)}` : ''}`, {
       method,
-      headers: { Authorization: `Bearer ${pw}` },
+      headers: auth ? { Authorization: `Bearer ${auth}` } : {},
       body: body && JSON.stringify(body)
     })
-    if (res.status === 401) throw new Error('סיסמה שגויה')
+    if (res.status === 401) {
+      setClients(null)
+      throw new Error(auth ? 'פג תוקף החיבור, התחברו שוב' : 'סיסמה או קוד שגויים')
+    }
+    if (res.status === 429) throw new Error('יותר מדי ניסיונות. נסו שוב בעוד 15 דקות')
+    if (res.status === 503) throw new Error('הכניסה לא הוגדרה בשרת')
     if (!res.ok) throw new Error(`שגיאה ${res.status}`)
     return res.json()
   }
@@ -49,13 +58,23 @@ export default function Admin() {
     setBusy(true)
     setMsg('')
     try {
-      await fn()
-      setClients(await api('GET'))
-      sessionStorage.setItem('admin-pw', pw)
+      const auth = (await fn()) || token
+      setClients(await request('GET', { auth }))
     } catch (e) {
       setMsg(e.message)
     }
     setBusy(false)
+  }
+
+  const login = (e) => {
+    e.preventDefault()
+    run(async () => {
+      const { token: fresh } = await request('POST', { body: { password: pw, code }, auth: '' })
+      setToken(fresh)
+      setPw('')
+      setCode('')
+      return fresh
+    })
   }
 
   const save = (e) => {
@@ -79,7 +98,7 @@ export default function Admin() {
       ...(proposal && { proposal })
     }
     run(async () => {
-      await api('PUT', { id: form.id, body: { slug: form.slug, data } })
+      await request('PUT', { id: form.id, body: { slug: form.slug, data } })
       setForm(blank())
     })
   }
@@ -95,11 +114,15 @@ export default function Admin() {
 
   if (!clients) {
     return (
-      <form onSubmit={(e) => { e.preventDefault(); run(async () => {}) }} className="card mx-auto my-24 grid max-w-sm gap-4 p-8 shadow-[var(--shadow)]">
+      <form onSubmit={login} className="card mx-auto my-24 grid max-w-sm gap-4 p-8 shadow-[var(--shadow)]">
         <h1 className="text-2xl font-semibold">ניהול לקוחות</h1>
         <div className="grid gap-2">
           <label htmlFor="ad-pw" className="text-sm font-medium">סיסמה</label>
           <input id="ad-pw" type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className="field" dir="ltr" />
+        </div>
+        <div className="grid gap-2">
+          <label htmlFor="ad-code" className="text-sm font-medium">קוד מאפליקציית האימות</label>
+          <input id="ad-code" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="field" dir="ltr" />
         </div>
         {error}
         <button type="submit" disabled={busy} className="btn btn-primary disabled:opacity-70">כניסה</button>
@@ -149,7 +172,7 @@ export default function Admin() {
                 <strong>{c.data.client}{c.data.contact && <span className="font-normal text-ink-3"> · {c.data.contact}</span>}</strong>
                 <span className="flex gap-2">
                   <button type="button" onClick={() => { setForm(toForm(c)); window.scrollTo(0, 0) }} className="btn btn-secondary btn-sm">עריכה</button>
-                  <button type="button" disabled={busy} onClick={() => window.confirm(`למחוק את ${c.data.client}? הקישורים יפסיקו לעבוד.`) && run(() => api('DELETE', { id: c.id }))} className="btn btn-secondary btn-sm">מחיקה</button>
+                  <button type="button" disabled={busy} onClick={() => window.confirm(`למחוק את ${c.data.client}? הקישורים יפסיקו לעבוד.`) && run(async () => { await request('DELETE', { id: c.id }) })} className="btn btn-secondary btn-sm">מחיקה</button>
                 </span>
               </div>
               {['questionnaire', ...(c.data.proposal ? ['proposal'] : [])].map((kind) => {
@@ -162,6 +185,24 @@ export default function Admin() {
                   </div>
                 )
               })}
+              {c.answers && (
+                <details className="text-sm">
+                  <summary className="cursor-pointer font-medium">
+                    {c.answers.submitted ? 'השאלון נשלח' : 'טיוטת שאלון'} · {new Date(c.answers.updatedAt).toLocaleString('he-IL')}
+                  </summary>
+                  <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
+                    {FIELDS.filter((f) => c.answers.answers[f.name]).map((f) => (
+                      <React.Fragment key={f.name}>
+                        <dt className="text-ink-3">{f.label}</dt>
+                        <dd className="whitespace-pre-wrap">{[].concat(c.answers.answers[f.name]).join(', ')}</dd>
+                      </React.Fragment>
+                    ))}
+                  </dl>
+                  {c.answers.submitted && (
+                    <button type="button" disabled={busy} onClick={() => run(async () => { await request('PATCH', { id: c.id }) })} className="btn btn-secondary btn-sm mt-3">פתיחה מחדש לעריכה</button>
+                  )}
+                </details>
+              )}
             </li>
           ))}
         </ul>

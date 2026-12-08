@@ -1,87 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { CheckCircle, WarningCircle } from '@phosphor-icons/react'
 import { send } from './send'
-
-const SECTIONS = [
-  {
-    title: 'פרטי העסק',
-    fields: [
-      { name: 'business', label: 'שם העסק', type: 'text', required: true, autoComplete: 'organization' },
-      { name: 'contact', label: 'איש קשר', type: 'text', required: true, autoComplete: 'name' },
-      { name: 'phone', label: 'טלפון', type: 'tel', required: true, autoComplete: 'tel', ltr: true },
-      { name: 'email', label: 'אימייל', type: 'email', required: true, autoComplete: 'email', ltr: true },
-      { name: 'website', label: 'אתר או עמוד עסקי קיים', type: 'text', ltr: true, wide: true },
-      { name: 'about', label: 'בכמה מילים, מה העסק עושה?', type: 'textarea' }
-    ]
-  },
-  {
-    title: 'מטרת האפליקציה',
-    fields: [
-      { name: 'goal', label: 'מה האפליקציה צריכה לעשות? איזו בעיה היא פותרת?', type: 'textarea' },
-      { name: 'success', label: 'איך תדעו שהפרויקט הצליח?', type: 'textarea' },
-      { name: 'existing', label: 'יש היום פתרון קיים?', type: 'radio', options: ['אין, עובדים ידנית', 'אקסל או וואטסאפ', 'יש מערכת וצריך להחליף אותה', 'יש מערכת וצריך לשדרג אותה'] }
-    ]
-  },
-  {
-    title: 'המשתמשים',
-    fields: [
-      { name: 'users', label: 'מי ישתמש באפליקציה?', type: 'checks', options: ['לקוחות פרטיים', 'לקוחות עסקיים', 'עובדי העסק', 'מנהלים', 'ספקים או שותפים'] },
-      { name: 'volume', label: 'כמה משתמשים צפויים בשנה הראשונה?', type: 'radio', options: ['עד 100', '100 עד 1,000', '1,000 עד 10,000', 'יותר מ-10,000', 'עדיין לא ידוע'] },
-      { name: 'languages', label: 'באילו שפות?', type: 'checks', options: ['עברית', 'ערבית', 'אנגלית', 'רוסית'] }
-    ]
-  },
-  {
-    title: 'פלטפורמה',
-    fields: [
-      { name: 'platform', label: 'איפה האפליקציה צריכה לעבוד?', type: 'checks', options: ['אתר / אפליקציית ווב', 'אייפון (iOS)', 'אנדרואיד', 'מערכת ניהול פנימית', 'לא בטוח, אשמח להמלצה'] }
-    ]
-  },
-  {
-    title: 'פיצ׳רים',
-    fields: [
-      { name: 'features', label: 'מה צריך להיות באפליקציה?', type: 'checks', options: ['הרשמה והתחברות', 'תשלומים אונליין', 'הזמנת תורים / יומן', 'קטלוג מוצרים או שירותים', 'עגלת קניות והזמנות', 'התראות (Push / SMS / וואטסאפ)', 'צ׳אט או הודעות', 'מפות ומיקום', 'העלאת קבצים ותמונות', 'דוחות וסטטיסטיקות', 'פאנל ניהול', 'צ׳אטבוט AI'] },
-      { name: 'featuresOther', label: 'פיצ׳רים נוספים שלא ברשימה', type: 'textarea' },
-      { name: 'must', label: 'שלושת הדברים שחייבים להיות בגרסה הראשונה', type: 'textarea' }
-    ]
-  },
-  {
-    title: 'חיבורים למערכות אחרות',
-    fields: [
-      { name: 'integrations', label: 'לאילו מערכות צריך להתחבר?', type: 'checks', options: ['חשבוניות (חשבונית ירוקה, iCount וכד׳)', 'סליקת אשראי', 'CRM', 'וואטסאפ עסקי', 'Google Calendar / יומן', 'מלאי / ERP', 'דיוור (מייל / SMS)', 'אין צורך'] },
-      { name: 'integrationsOther', label: 'מערכת אחרת', type: 'text', wide: true }
-    ]
-  },
-  {
-    title: 'עיצוב',
-    fields: [
-      { name: 'brand', label: 'יש לכם מיתוג קיים?', type: 'radio', options: ['יש לוגו וצבעים', 'יש לוגו בלבד', 'אין, צריך מיתוג'] },
-      { name: 'style', label: 'איזה סגנון מתאים לכם?', type: 'checks', options: ['נקי ומינימליסטי', 'צבעוני ושמח', 'יוקרתי', 'טכנולוגי', 'חם ואישי'] },
-      { name: 'inspiration', label: 'אתרים או אפליקציות שאתם אוהבים (קישורים)', type: 'textarea' }
-    ]
-  },
-  {
-    title: 'לוח זמנים',
-    fields: [
-      { name: 'timeline', label: 'מתי תרצו לעלות לאוויר?', type: 'radio', options: ['כמה שיותר מהר', 'תוך חודש עד חודשיים', 'תוך 3 עד 4 חודשים', 'גמיש'] },
-      { name: 'deadline', label: 'יש תאריך יעד מחייב?', type: 'text', wide: true }
-    ]
-  },
-  {
-    title: 'אחרי ההשקה',
-    fields: [
-      { name: 'maintenance', label: 'תרצו ליווי ותחזוקה שוטפת?', type: 'radio', options: ['כן, כולל אחסון, גיבויים ועדכונים', 'רק תיקונים לפי הצורך', 'עדיין לא ידוע'] },
-      { name: 'content', label: 'מי יעדכן את התוכן?', type: 'radio', options: ['אנחנו, בעצמנו', 'DevUltra', 'עוד לא החלטנו'] },
-      { name: 'growth', label: 'לאן תרצו שהמוצר יגיע בעוד שנה?', type: 'textarea' }
-    ]
-  },
-  {
-    title: 'משהו נוסף',
-    fields: [
-      { name: 'notes', label: 'כל דבר שחשוב שאדע', type: 'textarea' },
-      { name: 'reply', label: 'איך נוח לכם שאחזור אליכם?', type: 'radio', options: ['וואטסאפ', 'טלפון', 'מייל'] }
-    ]
-  }
-]
+import { SECTIONS, FIELDS } from './questions'
 
 const choice = 'flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-bg px-4 py-3 text-[0.95rem] transition-colors has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent'
 
@@ -131,15 +51,30 @@ function Field({ f, initial, invalid }) {
   )
 }
 
-export default function Questionnaire({ slug, data }) {
-  const [status, setStatus] = useState('idle')
+// Checkbox groups stay arrays so they restore cleanly
+function collect(form) {
+  const fd = new FormData(form)
+  const out = {}
+  for (const f of FIELDS) {
+    const v = f.type === 'checks' ? fd.getAll(f.name) : (fd.get(f.name) || '').trim()
+    if (v.length) out[f.name] = v
+  }
+  return out
+}
+
+export default function Questionnaire({ slug, data, saved }) {
+  const [status, setStatus] = useState(saved?.submitted ? 'done' : 'idle')
   const [invalid, setInvalid] = useState([])
   const bar = useRef(null)
+  const timer = useRef(null)
+  // Client pages keep their answers on the server
+  const synced = !!(slug && saved)
 
   const initial = {
     business: data?.client || new URLSearchParams(window.location.search).get('client') || '',
     contact: data?.contact,
-    ...data?.prefill
+    ...data?.prefill,
+    ...saved?.answers
   }
 
   useEffect(() => {
@@ -149,8 +84,22 @@ export default function Questionnaire({ slug, data }) {
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      clearTimeout(timer.current)
+    }
   }, [])
+
+  // POST is the final send and locks the answers
+  const save = (form, method = 'PUT') =>
+    fetch(`/api/answers?id=${encodeURIComponent(slug)}`, { method, body: JSON.stringify({ answers: collect(form) }) })
+
+  const onChange = (e) => {
+    if (!synced) return
+    const form = e.currentTarget
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => save(form).then((r) => r.status === 409 && setStatus('done')).catch(() => {}), 1200)
+  }
 
   const onSubmit = async (e) => {
     e.preventDefault()
@@ -163,17 +112,22 @@ export default function Questionnaire({ slug, data }) {
       return
     }
 
-    const fd = new FormData(form)
+    clearTimeout(timer.current)
     setStatus('sending')
     try {
       // Bots fill the hidden field; drop quietly
-      if (!fd.get('_gotcha')) {
-        const answers = {}
-        for (const f of SECTIONS.flatMap((s) => s.fields)) {
-          const value = fd.getAll(f.name).join(', ').trim()
-          if (value) answers[f.name === 'email' ? 'email' : f.label] = value
+      if (!new FormData(form).get('_gotcha')) {
+        if (synced) {
+          const res = await save(form)
+          if (res.status === 409) return setStatus('done')
+          if (!res.ok) throw new Error('save failed')
         }
-        await send(`שאלון אפיון חדש – ${fd.get('business')}`, { ...answers, 'מזהה לקוח': slug || 'כללי' })
+        const raw = collect(form)
+        const answers = {}
+        for (const f of FIELDS) if (raw[f.name]) answers[f.name === 'email' ? 'email' : f.label] = [].concat(raw[f.name]).join(', ')
+        await send(`שאלון אפיון חדש – ${raw.business}`, { ...answers, 'מזהה לקוח': slug || 'כללי' })
+        // The email is out, so a failed lock is retried once and never shown as an error
+        if (synced) await save(form, 'POST').catch(() => save(form, 'POST')).catch(() => {})
       }
       setStatus('success')
       window.scrollTo(0, 0)
@@ -182,12 +136,16 @@ export default function Questionnaire({ slug, data }) {
     }
   }
 
-  if (status === 'success') {
+  if (status === 'success' || status === 'done') {
     return (
       <div className="card mx-auto my-16 max-w-xl p-10 text-center shadow-[var(--shadow)]" role="status">
         <CheckCircle size={56} weight="fill" className="mx-auto text-accent" />
-        <h1 className="mt-5 text-3xl font-semibold">תודה{data?.contact ? `, ${data.contact}` : ''}!</h1>
-        <p className="mt-3 text-ink-2">התשובות התקבלו. אעבור עליהן ואחזור אליכם תוך יום עסקים אחד עם הצעה מסודרת.</p>
+        <h1 className="mt-5 text-3xl font-semibold">{status === 'done' ? 'השאלון כבר נשלח' : `תודה${data?.contact ? `, ${data.contact}` : ''}!`}</h1>
+        <p className="mt-3 text-ink-2">
+          {status === 'done'
+            ? 'התשובות שלכם כבר אצלי. אם צריך לעדכן משהו, כתבו לי בוואטסאפ או במייל.'
+            : 'התשובות התקבלו. אעבור עליהן ואחזור אליכם תוך יום עסקים אחד עם הצעה מסודרת.'}
+        </p>
       </div>
     )
   }
@@ -211,7 +169,7 @@ export default function Questionnaire({ slug, data }) {
         </div>
       </header>
 
-      <form onSubmit={onSubmit} noValidate className="mx-auto grid max-w-3xl gap-5 px-4 py-10 sm:px-6">
+      <form onSubmit={onSubmit} onChange={onChange} noValidate className="mx-auto grid max-w-3xl gap-5 px-4 py-10 sm:px-6">
         {/* Honeypot */}
         <div className="hidden" aria-hidden="true">
           <label>לא למלא<input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" /></label>
@@ -238,6 +196,9 @@ export default function Questionnaire({ slug, data }) {
         <button type="submit" disabled={status === 'sending'} className="btn btn-primary w-full disabled:cursor-wait disabled:opacity-70">
           {status === 'sending' ? 'שולח...' : 'שליחת השאלון'}
         </button>
+        {synced && (
+          <p className="text-center text-sm text-ink-3">התשובות נשמרות אוטומטית, ואפשר להמשיך מכל מכשיר עם אותו קישור. אחרי השליחה אי אפשר לשלוח שוב.</p>
+        )}
       </form>
     </>
   )

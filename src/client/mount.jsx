@@ -35,6 +35,9 @@ function NotFound() {
 
 export default async function mount(root, kind, slug) {
   const data = kind === 'admin' ? null : await load(slug)
+  const saved = kind === 'questionnaire' && data && slug !== '_template'
+    ? await fetch(`/api/answers?id=${encodeURIComponent(slug)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    : null
   const found = kind === 'admin' ? !slug : kind === 'proposal' ? data?.proposal : !slug || data
   document.title = `${{ proposal: 'הצעת מחיר', admin: 'ניהול לקוחות' }[kind] || 'שאלון אפיון'}${data ? ` – ${data.client}` : ''} | DevUltra`
 
@@ -43,7 +46,7 @@ export default async function mount(root, kind, slug) {
       <LangContext.Provider value={{ lang: 'he', t: translations.he }}>
         <MotionConfig reducedMotion="user">
           <main className="client-page">
-            {!found ? <NotFound /> : kind === 'admin' ? <Admin /> : kind === 'proposal' ? <Proposal slug={slug} data={data} /> : <Questionnaire slug={slug} data={data} />}
+            {!found ? <NotFound /> : kind === 'admin' ? <Admin /> : kind === 'proposal' ? <Proposal slug={slug} data={data} /> : <Questionnaire slug={slug} data={data} saved={saved} />}
           </main>
           <footer className="mx-auto max-w-4xl px-4 pb-24 pt-2 text-center text-sm text-ink-3 sm:px-6">
             DevUltra · <a href={`tel:${legalContact.phone.replace(/[^+\d]/g, '')}`} dir="ltr">{legalContact.phone}</a> · <a href={`mailto:${legalContact.email}`} dir="ltr">{legalContact.email}</a>
