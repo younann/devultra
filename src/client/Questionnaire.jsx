@@ -60,11 +60,10 @@ const SECTIONS = [
     ]
   },
   {
-    title: 'לוח זמנים ותקציב',
+    title: 'לוח זמנים',
     fields: [
       { name: 'timeline', label: 'מתי תרצו לעלות לאוויר?', type: 'radio', options: ['כמה שיותר מהר', 'תוך חודש עד חודשיים', 'תוך 3 עד 4 חודשים', 'גמיש'] },
-      { name: 'deadline', label: 'יש תאריך יעד מחייב?', type: 'text', wide: true },
-      { name: 'budget', label: 'מה מסגרת התקציב?', type: 'radio', options: ['עד ₪10,000', '₪10,000 עד ₪25,000', '₪25,000 עד ₪50,000', '₪50,000 עד ₪100,000', 'מעל ₪100,000', 'עדיין לא ידוע'] }
+      { name: 'deadline', label: 'יש תאריך יעד מחייב?', type: 'text', wide: true }
     ]
   },
   {
