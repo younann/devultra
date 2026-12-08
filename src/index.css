@@ -286,3 +286,20 @@ p { text-wrap: pretty; }
   scroll-behavior: auto !important;
 }
 .a11y-font, .a11y-font * { font-family: Arial, Helvetica, sans-serif !important; letter-spacing: normal !important; }
+
+/* Client pages on paper: light, no buttons, cards stay whole */
+@media print {
+  @page { margin: 12mm; }
+  :root:has(.client-page) {
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #e9e7f6;
+    --ink: #12122a; --ink-2: #474763; --ink-3: #66667f;
+    --line: rgb(30 24 90 / 0.14); --accent: #5733ec; --accent-soft: rgb(87 51 236 / 0.09);
+    --shadow: none;
+    color-scheme: light;
+  }
+  :root:has(.client-page) * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .client-page .card, .client-page .avoid-break, .client-page tr { break-inside: avoid; }
+  .client-page h2 { break-after: avoid; }
+  .client-page .aurora::before, .client-page .aurora::after { display: none; }
+  .no-print { display: none !important; }
+}

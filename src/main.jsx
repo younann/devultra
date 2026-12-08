@@ -12,12 +12,18 @@ import { langFromPath, pageFromPath } from './seo'
 import './index.css'
 
 const root = document.getElementById('root')
-const app = (
-  <React.StrictMode>
-    <App initialLang={langFromPath(window.location.pathname)} page={pageFromPath(window.location.pathname)} />
-  </React.StrictMode>
-)
+// Private client pages load on their own
+const client = window.location.pathname.match(/^\/(questionnaire|proposal|admin)(?:\/([^/]+))?\/?$/)
+if (client) {
+  import('./client/mount.jsx').then((m) => m.default(root, client[1], client[2]))
+} else {
+  const app = (
+    <React.StrictMode>
+      <App initialLang={langFromPath(window.location.pathname)} page={pageFromPath(window.location.pathname)} />
+    </React.StrictMode>
+  )
 
-// Prerendered pages hydrate, dev renders fresh
-if (root.firstElementChild) ReactDOM.hydrateRoot(root, app)
-else ReactDOM.createRoot(root).render(app)
+  // Prerendered pages hydrate, dev renders fresh
+  if (root.firstElementChild) ReactDOM.hydrateRoot(root, app)
+  else ReactDOM.createRoot(root).render(app)
+}

@@ -1,3 +1,7 @@
 # Old query-string language links
 /  lang=en  /en/  301!
 /  lang=ar  /ar/  301!
+
+# Per-client pages share one shell
+/questionnaire/*  /questionnaire/index.html  200
+/proposal/*  /proposal/index.html  200

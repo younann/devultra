@@ -18,3 +18,12 @@
 
 /icons/*
   Cache-Control: public, max-age=2592000
+
+/questionnaire/*
+  X-Robots-Tag: noindex, nofollow
+
+/proposal/*
+  X-Robots-Tag: noindex, nofollow
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow

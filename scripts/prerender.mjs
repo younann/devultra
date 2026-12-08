@@ -23,6 +23,16 @@ for (const page of PAGES) {
   }
 }
 
+// Private page shells: noindex, not in the sitemap, data comes from the API
+for (const [route, title] of [['questionnaire', 'שאלון אפיון'], ['proposal', 'הצעת מחיר'], ['admin', 'ניהול לקוחות']]) {
+  const out = path.join(dist, route, 'index.html')
+  fs.mkdirSync(path.dirname(out), { recursive: true })
+  fs.writeFileSync(out, template
+    .replace('content="index, follow"', 'content="noindex, nofollow"')
+    .replace('<!--seo-head-->', `<title>${title} | DevUltra</title>`)
+    .replace('<!--app-html-->', ''))
+}
+
 const today = new Date().toISOString().slice(0, 10)
 const urls = PAGES.flatMap((page) => {
   const alternates = [
