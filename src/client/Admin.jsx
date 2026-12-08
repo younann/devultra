@@ -106,8 +106,8 @@ export default function Admin() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const input = (k, label, props = {}) => (
     <div className="grid content-start gap-2">
-      <label htmlFor={`ad-${k}`} className="text-sm font-medium">{label}</label>
-      <input id={`ad-${k}`} value={form[k]} onChange={set(k)} className="field" {...props} />
+      <label htmlFor={`admin-${k}`} className="text-sm font-medium">{label}</label>
+      <input id={`admin-${k}`} value={form[k]} onChange={set(k)} className="field" {...props} />
     </div>
   )
   const error = msg && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{msg}</p>
@@ -117,12 +117,12 @@ export default function Admin() {
       <form onSubmit={login} className="card mx-auto my-24 grid max-w-sm gap-4 p-8 shadow-[var(--shadow)]">
         <h1 className="text-2xl font-semibold">ניהול לקוחות</h1>
         <div className="grid gap-2">
-          <label htmlFor="ad-pw" className="text-sm font-medium">סיסמה</label>
-          <input id="ad-pw" type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className="field" dir="ltr" />
+          <label htmlFor="admin-pw" className="text-sm font-medium">סיסמה</label>
+          <input id="admin-pw" type="password" required autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className="field" dir="ltr" />
         </div>
         <div className="grid gap-2">
-          <label htmlFor="ad-code" className="text-sm font-medium">קוד מאפליקציית האימות</label>
-          <input id="ad-code" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="field" dir="ltr" />
+          <label htmlFor="admin-code" className="text-sm font-medium">קוד מאפליקציית האימות</label>
+          <input id="admin-code" required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} className="field" dir="ltr" />
         </div>
         {error}
         <button type="submit" disabled={busy} className="btn btn-primary disabled:opacity-70">כניסה</button>
@@ -142,8 +142,8 @@ export default function Admin() {
         {input('phone', 'טלפון (ימולא מראש בשאלון)', { dir: 'ltr', type: 'tel' })}
         {input('email', 'אימייל (ימולא מראש בשאלון)', { dir: 'ltr', type: 'email' })}
         <div className="grid gap-2 sm:col-span-2">
-          <label htmlFor="ad-intro" className="text-sm font-medium">פתיח אישי בשאלון</label>
-          <textarea id="ad-intro" rows={2} value={form.intro} onChange={set('intro')} className="field" />
+          <label htmlFor="admin-intro" className="text-sm font-medium">פתיח אישי בשאלון</label>
+          <textarea id="admin-intro" rows={2} value={form.intro} onChange={set('intro')} className="field" />
         </div>
         <label className="flex items-center gap-3 sm:col-span-2">
           <input type="checkbox" checked={form.hasProposal} onChange={set('hasProposal')} className="size-4 accent-[var(--accent)]" />
@@ -151,8 +151,8 @@ export default function Admin() {
         </label>
         {form.hasProposal && (
           <div className="grid gap-2 sm:col-span-2">
-            <label htmlFor="ad-proposal" className="text-sm font-medium">הצעת המחיר (JSON)</label>
-            <textarea id="ad-proposal" rows={22} value={form.proposal} onChange={set('proposal')} spellCheck={false} dir="ltr" className="field font-mono text-sm" />
+            <label htmlFor="admin-proposal" className="text-sm font-medium">הצעת המחיר (JSON)</label>
+            <textarea id="admin-proposal" rows={22} value={form.proposal} onChange={set('proposal')} spellCheck={false} dir="ltr" className="field font-mono text-sm" />
           </div>
         )}
         <div className="sm:col-span-2">{error}</div>
