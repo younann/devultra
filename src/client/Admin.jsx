@@ -29,9 +29,24 @@ const toForm = ({ id, data }) => ({
 
 const when = (t) => new Date(t).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })
 const span = (s) => (s < 60 ? `${s} שנ׳` : `${Math.round(s / 60)} דק׳`)
+const lines = (a, skip = []) => FIELDS.filter((f) => a[f.name] && !skip.includes(f.name)).map((f) => `${f.label}: ${[].concat(a[f.name]).join(', ')}`).join('\n')
 const toPrompt = (a) =>
   'Client questionnaire answers for a new project, in Hebrew. Translate them and write a project brief in English: business and goal, users and languages, version one scope (the three must-haves first, other features later), platform and stack, integrations, design direction, deadline, and open questions. Ask about anything unclear instead of guessing.\n\n' +
-  FIELDS.filter((f) => a[f.name]).map((f) => `${f.label}: ${[].concat(a[f.name]).join(', ')}`).join('\n')
+  lines(a)
+// Contact details stay out of the pricing prompt
+const toPricePrompt = (a) =>
+  `I run a one-person software studio in Israel. Below are a client's questionnaire answers, in Hebrew, describing the app they want. Search the web, in Hebrew and English, for what Israeli freelancers and small studios (1 to 5 people, not large agencies, offshore teams or no-code builders) charge in ${new Date().getFullYear()} for a comparable app, and give me a rough fixed-price estimate for this project.
+
+All prices in ILS before VAT. Reply in English with:
+1. One paragraph on what the app is and what drives its cost.
+2. A table: the base build, then every feature, integration, platform and language the client asked for, each with low, typical and high price, estimated hours, and source links.
+3. Total low, typical and high, and a monthly maintenance price.
+4. What is unclear in the answers and how much it could move the price.
+5. The typical prices as a JSON array of line items, titles and texts in Hebrew, whole shekels: [{ "title": "", "text": "", "price": 0 }]
+
+Say where you found too little Israeli data and had to estimate. If sources disagree widely, say so.
+
+${lines(a, ['contact', 'phone', 'email', 'reply'])}`
 const KIND = { questionnaire: 'שאלון', proposal: 'הצעת מחיר' }
 const EVENT = { view: 'צפייה', print: 'הדפסה / PDF', whatsapp: 'לחיצה על וואטסאפ', email: 'לחיצה על מייל', approve: 'אישור ההצעה' }
 
@@ -238,6 +253,7 @@ export default function Admin() {
                     ))}
                   </dl>
                   <button type="button" onClick={() => navigator.clipboard.writeText(toPrompt(c.answers.answers))} className="btn btn-secondary btn-sm me-2 mt-3">העתקה כפרומפט</button>
+                  <button type="button" onClick={() => navigator.clipboard.writeText(toPricePrompt(c.answers.answers))} className="btn btn-secondary btn-sm me-2 mt-3">העתקת פרומפט תמחור</button>
                   {c.answers.submitted && (
                     <button type="button" disabled={busy} onClick={() => run(async () => { await request('PATCH', { id: c.id }) })} className="btn btn-secondary btn-sm mt-3">פתיחה מחדש לעריכה</button>
                   )}
