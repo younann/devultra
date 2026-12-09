@@ -10,6 +10,7 @@ import Questionnaire from './Questionnaire'
 import Proposal from './Proposal'
 import Admin from './Admin'
 import template from './template.json'
+import { trackPage } from './track'
 
 async function load(slug) {
   if (!slug) return null
@@ -40,6 +41,8 @@ export default async function mount(root, kind, slug) {
     : null
   const found = kind === 'admin' ? !slug : kind === 'proposal' ? data?.proposal : !slug || data
   document.title = `${{ proposal: 'הצעת מחיר', admin: 'ניהול לקוחות' }[kind] || 'שאלון אפיון'}${data ? ` – ${data.client}` : ''} | DevUltra`
+
+  if (found && slug && kind !== 'admin') trackPage(slug, kind)
 
   ReactDOM.createRoot(root).render(
     <React.StrictMode>

@@ -3,6 +3,7 @@ import { Check, X, WhatsappLogo, EnvelopeSimple, Printer, CheckCircle, WarningCi
 import { legalContact } from '../legal'
 import { totals, money } from './totals'
 import { send } from './send'
+import { track } from './track'
 
 const WHATSAPP = '972506598192'
 const date = (d) => d.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -33,6 +34,7 @@ function Approve({ slug, data, total }) {
           'מזהה לקוח': slug
         })
       }
+      track(slug, 'proposal', 'approve')
       setStatus('success')
     } catch {
       setStatus('error')
@@ -89,7 +91,7 @@ export default function Proposal({ slug, data }) {
         <div className="mx-auto max-w-4xl px-4 pb-12 pt-10 sm:px-6">
           <div className="flex items-center justify-between gap-4">
             <img src="/brand/logo-full-light.webp" alt="DevUltra" width="188" height="30" className="h-[30px] w-auto" />
-            <button type="button" onClick={() => window.print()} className="btn btn-secondary btn-sm no-print">
+            <button type="button" onClick={() => { track(slug, 'proposal', 'print'); window.print() }} className="btn btn-secondary btn-sm no-print">
               <Printer size={18} /> הורדה כ-PDF / הדפסה
             </button>
           </div>
@@ -267,10 +269,10 @@ export default function Proposal({ slug, data }) {
           <p className="mx-auto mt-3 max-w-[44ch] text-ink-2">אשרו כאן, או שלחו לי הודעה אם יש שאלה. אני עונה באותו יום.</p>
           <div className="mt-8"><Approve slug={slug} data={data} total={t.total} /></div>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+            <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer" onClick={() => track(slug, 'proposal', 'whatsapp')} className="btn btn-secondary">
               <WhatsappLogo size={20} /> אישור בוואטסאפ
             </a>
-            <a href={mail} className="btn btn-secondary">
+            <a href={mail} onClick={() => track(slug, 'proposal', 'email')} className="btn btn-secondary">
               <EnvelopeSimple size={20} /> שאלה במייל
             </a>
           </div>

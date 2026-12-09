@@ -13,7 +13,7 @@ const fake = () => {
 }
 const SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'
 const PW = 'a-long-enough-password-123'
-const env = { store: fake(), answers: fake(), auth: fake(), password: PW, totpSecret: SECRET, ip: '1.2.3.4', now: 1e12 }
+const env = { store: fake(), answers: fake(), stats: fake(), auth: fake(), password: PW, totpSecret: SECRET, ip: '1.2.3.4', now: 1e12 }
 
 const call = (method, { id, token, body, path = 'clients', ...over } = {}) =>
   handle(
@@ -69,7 +69,7 @@ test('clients crud', async () => {
 
   assert.equal((await call('PUT', { id, token, body: { data: { client: 'Acme 2' } } })).status, 200)
   assert.equal((await call('PUT', { id: 'nope', token, body: { data: { client: 'X' } } })).status, 404)
-  assert.deepEqual(await (await call('GET', { token })).json(), [{ id, data: { client: 'Acme 2' }, answers: null }])
+  assert.deepEqual(await (await call('GET', { token })).json(), [{ id, data: { client: 'Acme 2' }, answers: null, stats: null }])
 
   assert.equal((await call('DELETE', { id })).status, 401)
   assert.equal((await call('DELETE', { id, token })).status, 200)
@@ -103,4 +103,27 @@ test('questionnaire answers', async () => {
 
   await call('DELETE', { id, token })
   assert.equal((await ans('GET')).status, 404)
+})
+
+test('page stats', async () => {
+  const { token } = await (await login(PW, totp(SECRET, env.now))).json()
+  const { id } = await (await call('PUT', { token, body: { slug: 'cafe', data: { client: 'Cafe' } } })).json()
+  const hit = (body, over) => call('POST', { id, path: 'track', body, ...over })
+
+  assert.equal((await hit({ kind: 'proposal', event: 'view' }, { id: 'nope' })).status, 404)
+  assert.equal((await hit({ kind: 'admin', event: 'view' })).status, 400)
+  assert.equal((await hit({ kind: 'proposal', event: 'hack' })).status, 400)
+
+  await hit({ kind: 'proposal', event: 'view' })
+  await hit({ kind: 'proposal', event: 'view' }, { now: env.now + 5000 })
+  await hit({ kind: 'proposal', event: 'time', seconds: 90 })
+  await hit({ kind: 'proposal', event: 'time', seconds: 1e9 })
+  await hit({ kind: 'proposal', event: 'print' })
+  await hit({ kind: 'questionnaire', event: 'view' })
+
+  const { stats } = (await (await call('GET', { token })).json()).find((c) => c.id === id)
+  assert.deepEqual(stats.proposal, { views: 2, seconds: 3690, first: env.now, last: env.now + 5000, print: 1 })
+  assert.equal(stats.questionnaire.views, 1)
+  assert.deepEqual(stats.log.map((e) => e.event), ['view', 'print', 'view', 'view'])
+  assert.equal(stats.log[0].device, 'desktop')
 })

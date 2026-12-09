@@ -9,6 +9,7 @@ const MAX_FAILS = 5
 const LOCK_MS = 15 * 60e3
 const SESSION_MS = 4 * 60 * 60e3
 const MAX_ANSWERS = 50_000
+const EVENTS = ['view', 'time', 'print', 'whatsapp', 'email', 'approve']
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -74,11 +75,33 @@ async function answersApi(req, env, id) {
   return json({ ok: true })
 }
 
+// Page stats per client link: views, visible time and button clicks
+async function track(req, env, id) {
+  if (req.method !== 'POST' || !id || !(await env.store.get(id))) return json({ error: 'not found' }, 404)
+  const { kind, event, seconds } = await req.json().catch(() => ({}))
+  if (!['questionnaire', 'proposal'].includes(kind) || !EVENTS.includes(event)) return json({ error: 'bad event' }, 400)
+
+  // shortcut: read then write, two events in the same instant can lose one; fine at this volume
+  const stats = (await env.stats.get(id, { type: 'json' })) || { log: [] }
+  const page = (stats[kind] ||= { views: 0, seconds: 0 })
+  if (event === 'time') {
+    page.seconds += Math.min(Math.max(Math.round(Number(seconds)) || 0, 0), 3600)
+  } else {
+    if (event === 'view') Object.assign(page, { views: page.views + 1, first: page.first || env.now, last: env.now })
+    else page[event] = (page[event] || 0) + 1
+    const device = /Mobi|Android|iPhone|iPad/.test(req.headers.get('user-agent') || '') ? 'mobile' : 'desktop'
+    stats.log = [{ t: env.now, kind, event, device }, ...stats.log].slice(0, 50)
+  }
+  await env.stats.setJSON(id, stats)
+  return json({ ok: true })
+}
+
 export async function handle(req, env) {
   const { store } = env
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
   if (url.pathname.endsWith('/answers')) return answersApi(req, env, id)
+  if (url.pathname.endsWith('/track')) return track(req, env, id)
 
   if (req.method === 'GET' && id) {
     const data = await store.get(id, { type: 'json' })
@@ -94,7 +117,7 @@ export async function handle(req, env) {
   if (req.method === 'GET') {
     // shortcut: one read per client, add paging past a few hundred clients
     const { blobs } = await store.list()
-    return json(await Promise.all(blobs.map(async ({ key }) => ({ id: key, data: await store.get(key, { type: 'json' }), answers: await env.answers.get(key, { type: 'json' }) }))))
+    return json(await Promise.all(blobs.map(async ({ key }) => ({ id: key, data: await store.get(key, { type: 'json' }), answers: await env.answers.get(key, { type: 'json' }), stats: await env.stats.get(key, { type: 'json' }) }))))
   }
   if (req.method === 'PUT') {
     const { slug, data } = (await req.json().catch(() => null)) || {}
@@ -113,6 +136,7 @@ export async function handle(req, env) {
   if (req.method === 'DELETE' && id) {
     await store.delete(id)
     await env.answers.delete(id)
+    await env.stats.delete(id)
     return json({ ok: true })
   }
   return json({ error: 'method not allowed' }, 405)
@@ -122,10 +146,11 @@ export default (req, context) =>
   handle(req, {
     store: getStore({ name: 'clients', consistency: 'strong' }),
     answers: getStore({ name: 'answers', consistency: 'strong' }),
+    stats: getStore({ name: 'stats', consistency: 'strong' }),
     auth: getStore({ name: 'admin-auth', consistency: 'strong' }),
     password: process.env.ADMIN_PASSWORD,
     totpSecret: process.env.ADMIN_TOTP_SECRET,
     ip: context.ip,
     now: Date.now()
   })
-export const config = { path: ['/api/clients', '/api/answers'] }
+export const config = { path: ['/api/clients', '/api/answers', '/api/track'] }

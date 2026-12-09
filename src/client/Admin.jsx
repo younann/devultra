@@ -27,6 +27,41 @@ const toForm = ({ id, data }) => ({
   ...(data.proposal && { proposal: JSON.stringify(data.proposal, null, 2) })
 })
 
+const when = (t) => new Date(t).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })
+const span = (s) => (s < 60 ? `${s} שנ׳` : `${Math.round(s / 60)} דק׳`)
+const KIND = { questionnaire: 'שאלון', proposal: 'הצעת מחיר' }
+const EVENT = { view: 'צפייה', print: 'הדפסה / PDF', whatsapp: 'לחיצה על וואטסאפ', email: 'לחיצה על מייל', approve: 'אישור ההצעה' }
+
+function Stats({ stats }) {
+  if (!stats) return <p className="text-sm text-ink-3">הלקוח עדיין לא פתח את הקישורים.</p>
+  const pages = Object.keys(KIND).filter((k) => stats[k])
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer font-medium">
+        פעילות: {pages.map((k) => `${KIND[k]} ${stats[k].views} צפיות`).join(' · ')}
+      </summary>
+      <ul className="mt-3 grid gap-1">
+        {pages.map((k) => {
+          const p = stats[k]
+          const clicks = Object.keys(EVENT).filter((e) => e !== 'view' && p[e]).map((e) => `${EVENT[e]} ×${p[e]}`)
+          return (
+            <li key={k}>
+              <strong>{KIND[k]}:</strong> {p.views} צפיות · זמן בעמוד {span(p.seconds)}
+              {p.first && ` · ראשונה ${when(p.first)} · אחרונה ${when(p.last)}`}
+              {clicks.length > 0 && ` · ${clicks.join(' · ')}`}
+            </li>
+          )
+        })}
+      </ul>
+      <ol className="mt-3 grid gap-1 text-ink-2">
+        {stats.log.map((e, i) => (
+          <li key={i}>{when(e.t)} · {KIND[e.kind]} · {EVENT[e.event]} · {e.device === 'mobile' ? 'נייד' : 'מחשב'}</li>
+        ))}
+      </ol>
+    </details>
+  )
+}
+
 export default function Admin() {
   // Session lives in memory only; a reload asks to log in again
   const [token, setToken] = useState('')
@@ -180,11 +215,12 @@ export default function Admin() {
                 return (
                   <div key={kind} className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="w-24 text-ink-3">{kind === 'proposal' ? 'הצעת מחיר' : 'שאלון'}</span>
-                    <a href={url} target="_blank" rel="noopener noreferrer" dir="ltr" className="min-w-0 flex-1 truncate underline underline-offset-4">{url}</a>
+                    <a href={`${url}?preview=1`} target="_blank" rel="noopener noreferrer" dir="ltr" className="min-w-0 flex-1 truncate underline underline-offset-4">{url}</a>
                     <button type="button" onClick={() => navigator.clipboard.writeText(url)} className="btn btn-secondary btn-sm">העתקה</button>
                   </div>
                 )
               })}
+              <Stats stats={c.stats} />
               {c.answers && (
                 <details className="text-sm">
                   <summary className="cursor-pointer font-medium">
