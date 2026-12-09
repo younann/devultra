@@ -29,6 +29,9 @@ const toForm = ({ id, data }) => ({
 
 const when = (t) => new Date(t).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' })
 const span = (s) => (s < 60 ? `${s} שנ׳` : `${Math.round(s / 60)} דק׳`)
+const toPrompt = (a) =>
+  'Client questionnaire answers for a new project. Write a project brief from them: business and goal, users and languages, version one scope (the three must-haves first, other features later), platform and stack, integrations, design direction, deadline, and open questions. Ask about anything unclear instead of guessing.\n\n' +
+  FIELDS.filter((f) => a[f.name]).map((f) => `${f.label}: ${[].concat(a[f.name]).join(', ')}`).join('\n')
 const KIND = { questionnaire: 'שאלון', proposal: 'הצעת מחיר' }
 const EVENT = { view: 'צפייה', print: 'הדפסה / PDF', whatsapp: 'לחיצה על וואטסאפ', email: 'לחיצה על מייל', approve: 'אישור ההצעה' }
 
@@ -234,6 +237,7 @@ export default function Admin() {
                       </React.Fragment>
                     ))}
                   </dl>
+                  <button type="button" onClick={() => navigator.clipboard.writeText(toPrompt(c.answers.answers))} className="btn btn-secondary btn-sm me-2 mt-3">העתקה כפרומפט</button>
                   {c.answers.submitted && (
                     <button type="button" disabled={busy} onClick={() => run(async () => { await request('PATCH', { id: c.id }) })} className="btn btn-secondary btn-sm mt-3">פתיחה מחדש לעריכה</button>
                   )}
